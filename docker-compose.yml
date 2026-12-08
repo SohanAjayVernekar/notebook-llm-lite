@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: notebook-llm-lite-pgvector
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notebook
+      POSTGRES_PASSWORD: notebook_password
+      POSTGRES_DB: notebook_llm_lite
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notebook -d notebook_llm_lite"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgvector_data:
